@@ -9,4 +9,4 @@ FIREBASE_PROJECT_ID = "baanprompt-745c9"
 [[d1_databases]]
 binding = "DB"
 database_name = "homemetric"
-database_id = "ใส่ database_id ที่ได้จาก Cloudflare ตรงนี้"
+database_id = "db515f70-839e-4ac6-9141-897031fde90c"
