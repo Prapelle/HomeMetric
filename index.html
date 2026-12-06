@@ -14,6 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#38ad52">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://homemetric.jsuparkit.workers.dev" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -934,6 +935,11 @@
 
 
 <script>
+/* ตัวช่วยอ่านตัวเลขจากช่องกรอก: ค่าว่าง/ติดลบ/ไม่ใช่ตัวเลข -> 0 */
+function nn(v){ const n = parseFloat(v); return (isFinite(n) && n > 0) ? n : 0; }
+</script>
+
+<script>
 window.PropertyApp = (function(){
   // ประเภทอาคารคงที่ตามตารางกรมธนารักษ์ (Sheet3) — ราคากลาง/ตรม (บาท) และอัตราค่าเสื่อม %/ปี
   const types = [
@@ -1018,12 +1024,12 @@ window.PropertyApp = (function(){
   document.getElementById('add-btn').addEventListener('click', ()=>{
     const name = document.getElementById('f-name').value.trim() || 'ทรัพย์ไม่มีชื่อ';
     const typeId = fType.value;
-    const sqm = parseFloat(document.getElementById('f-sqm').value)||0;
-    const wah = parseFloat(document.getElementById('f-wah').value)||0;
-    const price = parseFloat(document.getElementById('f-price').value)||0;
-    const age = parseFloat(document.getElementById('f-age').value)||0;
-    const landRate = parseFloat(document.getElementById('f-landrate').value)||0;
-    const reno = parseFloat(document.getElementById('f-reno').value)||0;
+    const sqm = nn(document.getElementById('f-sqm').value);
+    const wah = nn(document.getElementById('f-wah').value);
+    const price = nn(document.getElementById('f-price').value);
+    const age = nn(document.getElementById('f-age').value);
+    const landRate = nn(document.getElementById('f-landrate').value);
+    const reno = nn(document.getElementById('f-reno').value);
 
     if(sqm<=0 && wah<=0){ alert('กรุณากรอกพื้นที่อาคารหรือพื้นที่ที่ดินอย่างน้อยหนึ่งค่า'); return; }
 
@@ -1305,12 +1311,12 @@ window.LandTaxApp = (function(){
   let hasLogged = false;
 
   function render(){
-    const rate = parseFloat(document.getElementById('lt-rate').value)||0;
-    const area = parseFloat(document.getElementById('lt-area').value)||0;
-    const saleprice = parseFloat(document.getElementById('lt-saleprice').value)||0;
-    const years = parseFloat(document.getElementById('lt-years').value)||0;
-    const mortgage = parseFloat(document.getElementById('lt-mortgage').value)||0;
-    const brokerRate = parseFloat(document.getElementById('lt-broker-rate').value)||0;
+    const rate = nn(document.getElementById('lt-rate').value);
+    const area = nn(document.getElementById('lt-area').value);
+    const saleprice = nn(document.getElementById('lt-saleprice').value);
+    const years = nn(document.getElementById('lt-years').value);
+    const mortgage = nn(document.getElementById('lt-mortgage').value);
+    const brokerRate = Math.min(100, nn(document.getElementById('lt-broker-rate').value));
     const feeMode = document.getElementById('lt-fee-mode').value;
     const feePayer = document.getElementById('lt-fee-payer').value;
 
@@ -1361,14 +1367,14 @@ window.NetPriceApp = (function(){
 
   function render(){
     const T = window.LandTaxApp;
-    const rate = parseFloat(document.getElementById('np-rate').value)||0;
-    const area = parseFloat(document.getElementById('np-area').value)||0;
-    const years = parseFloat(document.getElementById('np-years').value)||0;
-    const mortgage = parseFloat(document.getElementById('np-mortgage').value)||0;
-    const brokerRate = parseFloat(document.getElementById('np-broker-rate').value)||0;
+    const rate = nn(document.getElementById('np-rate').value);
+    const area = nn(document.getElementById('np-area').value);
+    const years = nn(document.getElementById('np-years').value);
+    const mortgage = nn(document.getElementById('np-mortgage').value);
+    const brokerRate = Math.min(100, nn(document.getElementById('np-broker-rate').value));
     const feeMode = document.getElementById('np-fee-mode').value;
     const feePayer = document.getElementById('np-fee-payer').value;
-    const targetNet = parseFloat(document.getElementById('np-target-net').value)||0;
+    const targetNet = nn(document.getElementById('np-target-net').value);
 
     const el = document.getElementById('np-result');
     if(targetNet <= 0){
@@ -1380,6 +1386,12 @@ window.NetPriceApp = (function(){
     const requiredPrice = T.solvePriceForNet(targetNet, base);
     const r = T.calc(Object.assign({}, base, {saleprice: requiredPrice}));
     const actualNet = requiredPrice - r.sellerShare - r.brokerFee;
+
+    // ถ้าค่านายหน้า/ค่าใช้จ่ายสูงจนไม่มีราคาไหนให้ได้ยอดสุทธิตามต้องการ ให้แจ้งแทนการแสดงตัวเลขเพี้ยน
+    if(!isFinite(requiredPrice) || requiredPrice <= 0 || Math.abs(actualNet - targetNet) > Math.max(1, targetNet * 0.001)){
+      el.innerHTML = '<p class="lt-note" style="padding:14px;margin:0;">คำนวณราคาขายไม่ได้จากค่าที่กรอก (ค่านายหน้าหรือค่าใช้จ่ายสูงเกินไปจนไม่มีราคาที่ให้ได้ยอดสุทธิตามต้องการ) กรุณาตรวจค่านายหน้าและวงเงินจำนอง</p>';
+      return;
+    }
 
     let html = T.buildBreakdownHtml(r, mortgage, brokerRate, feePayer, 'ราคาขายที่ต้องตั้ง');
     html += T.row('เงินสุทธิที่ผู้ขายจะได้รับ', T.fmt(actualNet)+' บาท', {total:true});
@@ -1467,9 +1479,9 @@ window.CommissionApp = (function(){
   }
 
   function render(){
-    const price = parseFloat(document.getElementById('cm-price').value)||0;
-    const rate = parseFloat(document.getElementById('cm-rate').value)||0;
-    const fixedAmount = parseFloat(document.getElementById('cm-fixed-amount').value)||0;
+    const price = nn(document.getElementById('cm-price').value);
+    const rate = Math.min(100, nn(document.getElementById('cm-rate').value));
+    const fixedAmount = nn(document.getElementById('cm-fixed-amount').value);
     const rateInput = document.getElementById('cm-rate');
     const roles = currentRoleSet();
     const roleInputs = Array.from(document.querySelectorAll('.cm-role-input'));
@@ -1482,7 +1494,7 @@ window.CommissionApp = (function(){
 
     const roleValues = roleInputs.map(inp=>({
       key: inp.dataset.key,
-      pct: parseFloat(inp.value)||0,
+      pct: Math.min(1000, nn(inp.value)),
     }));
     const pctSum = roleValues.reduce((s,r)=>s+r.pct, 0);
 
@@ -1557,7 +1569,7 @@ window.LoanApp = (function(){
   let lastSummary = null;
 
   const fmt = n => Math.round(n).toLocaleString('th-TH');
-  const num = id => parseFloat(document.getElementById(id).value) || 0;
+  const num = id => nn(document.getElementById(id).value);
 
   // ค่างวดแบบผ่อนคงที่ (annuity)
   function payment(principal, annualRate, years){
@@ -1579,7 +1591,7 @@ window.LoanApp = (function(){
       const price = num('ln-price'), down = num('ln-down');
       if(price > 0) document.getElementById('ln-amount').value = Math.max(price - down, 0) || '';
     }
-    const amount = num('ln-amount'), rate = num('ln-rate'), years = num('ln-years');
+    const amount = num('ln-amount'), rate = Math.min(100, num('ln-rate')), years = Math.min(100, num('ln-years'));
     const income = num('ln-income'), debt = num('ln-debt'), price = num('ln-price'), down = num('ln-down');
     const out = document.getElementById('ln-result');
     const p = payment(amount, rate, years);
@@ -2271,7 +2283,7 @@ window.AdminApp = (function(){
   let loanInitialized = false;
   let currentView = 'menu';
 
-  function showView(name){
+  function showView(name, fromPop){
     // รีเซ็ตข้อมูลของหน้าที่กำลังจะออกจาก ทุกครั้งที่สลับหน้า
     if(currentView !== name && RESETTABLE_APPS[currentView]){
       const app = RESETTABLE_APPS[currentView]();
@@ -2299,6 +2311,9 @@ window.AdminApp = (function(){
     }
     if(name==='history') window.HistoryApp.load();
     if(name==='admin' && window.currentUserIsAdmin) window.AdminApp.load();
+    if(!fromPop && name !== currentView){
+      try{ history.pushState({v:name}, '', name === 'menu' ? location.pathname + location.search : '#' + name); }catch(e){ /* ไม่กระทบการใช้งาน */ }
+    }
     currentView = name;
     if(window.HomeMetricUI){ window.HomeMetricUI.refreshHints(); window.HomeMetricUI.updatePeek(); }
     window.scrollTo({top:0, behavior:'smooth'});
@@ -2309,6 +2324,14 @@ window.AdminApp = (function(){
   });
   document.querySelectorAll('[data-back]').forEach(btn=>{
     btn.addEventListener('click', ()=> showView('menu'));
+  });
+
+  // ปุ่มย้อนกลับของเบราว์เซอร์/มือถือ: กลับไปหน้าเมนูแทนที่จะหลุดออกจากเว็บ
+  window.addEventListener('popstate', e=>{
+    if(document.getElementById('app-content').style.display !== 'block') return;
+    let v = (e.state && e.state.v) || 'menu';
+    if(!views[v] || (v === 'admin' && !window.currentUserIsAdmin)) v = 'menu';
+    showView(v, true);
   });
 
   window.HomeMetricNav = { showView };
