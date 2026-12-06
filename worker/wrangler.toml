@@ -1,6 +1,8 @@
-name = "homemetric-api"
+name = "homemetric"
 main = "worker.js"
 compatibility_date = "2026-01-01"
+workers_dev = true
+keep_vars = true
 
 [vars]
 ALLOWED_ORIGIN = "https://prapelle.github.io"
