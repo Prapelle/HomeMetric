@@ -1,0 +1,12 @@
+name = "homemetric-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://prapelle.github.io"
+FIREBASE_PROJECT_ID = "baanprompt-745c9"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homemetric"
+database_id = "ใส่ database_id ที่ได้จาก Cloudflare ตรงนี้"
