@@ -1384,7 +1384,7 @@ const AuthModule = (function(){
    ========================================================================= */
 const AuthorizationModule = (function(){
   // URL ของ Cloudflare Worker (ไม่มี / ท้าย)
-  const API_BASE_URL = "https://homemetric-api.YOUR-SUBDOMAIN.workers.dev";
+  const API_BASE_URL = "https://homemetric.jsuparkit.workers.dev";
 
   async function callApi(method, path, body){
     const token = await AuthModule.getIdToken();
