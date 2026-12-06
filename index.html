@@ -1367,35 +1367,49 @@ const AuthModule = (function(){
   function onChange(callback){
     auth.onAuthStateChanged(callback);
   }
+  // ขอ Firebase ID token ของผู้ใช้ที่ล็อกอินอยู่ (ต่ออายุให้อัตโนมัติถ้าใกล้หมดอายุ)
+  async function getIdToken(){
+    const user = auth.currentUser;
+    if(!user) throw new Error('not_signed_in');
+    return user.getIdToken();
+  }
 
-  return { signIn, signOut, onChange };
+  return { signIn, signOut, onChange, getIdToken };
 })();
 
 /* =========================================================================
-   AUTHORIZATION MODULE — ตรวจสิทธิ์ผ่าน Google Apps Script Web API
-   หน้าที่: ถามภายนอก (Apps Script) ว่าอีเมลนี้มีสิทธิ์ใช้งานหรือไม่
-   Frontend ไม่อ่าน Google Sheets โดยตรงเด็ดขาด
+   AUTHORIZATION MODULE — ตรวจสิทธิ์ผ่าน Cloudflare Worker (D1)
+   หน้าที่: ถาม API ว่าบัญชีที่ล็อกอินอยู่มีสิทธิ์ใช้งานหรือไม่
+   ส่ง Firebase ID token ไปให้ API ตรวจลายเซ็นเอง (ไม่เชื่ออีเมลที่ส่งมาเฉยๆ)
    ========================================================================= */
 const AuthorizationModule = (function(){
-  // TODO: ใส่ URL ของ Apps Script Web App ที่ deploy แล้ว (ลงท้ายด้วย /exec)
-  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYyNY5WtiOxiDjP1KAPwOudsuKWjmPWuyH8QiP3H4g6ttZOvMrtf1fO5CNSLhS_i5U/exec";
+  // URL ของ Cloudflare Worker (ไม่มี / ท้าย)
+  const API_BASE_URL = "https://homemetric-api.YOUR-SUBDOMAIN.workers.dev";
 
-  async function checkAccess(email){
-    const url = APPS_SCRIPT_URL + "?email=" + encodeURIComponent(email);
-    const res = await fetch(url, { method: "GET" });
-    if(!res.ok) throw new Error("Authorization API error: " + res.status);
-    const data = await res.json();
-    // คาดหวังรูปแบบ: { authorized: true|false }
+  async function callApi(method, path, body){
+    const token = await AuthModule.getIdToken();
+    const res = await fetch(API_BASE_URL + path, {
+      method,
+      headers: Object.assign(
+        { "Authorization": "Bearer " + token },
+        body ? { "Content-Type": "application/json" } : {}
+      ),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if(!res.ok) throw new Error("API error: " + res.status);
+    return res.json();
+  }
+
+  async function checkAccess(){
+    const data = await callApi("POST", "/api/check-access");
+    // คาดหวังรูปแบบ: { authorized: true|false, isAdmin: true|false }
     return !!data.authorized;
   }
 
+  // พารามิเตอร์ email ยังรับไว้เพื่อให้โค้ดเดิมเรียกได้ แต่ API ใช้อีเมลจาก token เท่านั้น
   function logUsage(email, feature){
-    const url = APPS_SCRIPT_URL
-      + "?action=logUsage"
-      + "&email=" + encodeURIComponent(email)
-      + "&feature=" + encodeURIComponent(feature);
-    // fire-and-forget: ไม่บล็อก UI และไม่ต้องรอผล ถ้าพลาดก็แค่ไม่นับครั้งนี้
-    fetch(url, { method: "GET" }).catch(()=>{ /* เงียบไว้ ไม่กระทบการใช้งานจริง */ });
+    // fire-and-forget: ไม่บล็อก UI ถ้าพลาดก็แค่ไม่นับครั้งนี้
+    callApi("POST", "/api/log-usage", { feature }).catch(()=>{ /* เงียบไว้ ไม่กระทบการใช้งานจริง */ });
   }
 
   return { checkAccess, logUsage };
@@ -1461,7 +1475,7 @@ window.AuthorizationModule = AuthorizationModule;
 
     try{
       console.log('[Auth] checking access for:', user.email);
-      const authorized = await AuthorizationModule.checkAccess(user.email);
+      const authorized = await AuthorizationModule.checkAccess();
       console.log('[Auth] result:', authorized);
       if(authorized){
         showApp(user.email);
