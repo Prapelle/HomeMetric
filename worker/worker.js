@@ -15,12 +15,50 @@
  *   DB              (D1 binding)
  *   ALLOWED_ORIGIN  (ตัวแปร เช่น https://prapelle.github.io  คั่นหลายค่าด้วย ,)
  *   FIREBASE_PROJECT_ID (ตัวแปร, ไม่ตั้งก็ได้ ใช้ค่า default ด้านล่าง)
+ *   SEED_USERS      (ตัวแปร, ไม่บังคับ) รายชื่ออีเมลเริ่มต้น คั่นด้วย , หรือขึ้นบรรทัดใหม่
+ *   SEED_ADMINS     (ตัวแปร, ไม่บังคับ) อีเมลที่ให้เป็นแอดมิน (ต้องอยู่ใน SEED_USERS ด้วย)
+ *
+ * ตาราง users / usage ถูกสร้างอัตโนมัติเมื่อมีคำขอเข้ามาครั้งแรก
+ * ถ้าตาราง users ว่าง และตั้ง SEED_USERS ไว้ จะนำรายชื่อนั้นใส่ให้ครั้งเดียว
+ * (เก็บอีเมลไว้ในตัวแปรของ Cloudflare ไม่ใส่ในโค้ด เพราะโค้ดอยู่บน GitHub สาธารณะ)
  */
 
 const DEFAULT_PROJECT_ID = 'baanprompt-745c9';
 const DEFAULT_ORIGIN = 'https://prapelle.github.io';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MAX_FEATURE_LENGTH = 80;
+
+/* ---------- database init (สร้างตาราง + seed ครั้งแรก) ---------- */
+
+const SCHEMA_USERS = 'CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, active INTEGER NOT NULL DEFAULT 1, is_admin INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)';
+const SCHEMA_USAGE = 'CREATE TABLE IF NOT EXISTS usage (email TEXT NOT NULL, feature TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, last_used_at TEXT NOT NULL, PRIMARY KEY (email, feature))';
+
+function parseEmails(text){
+  return String(text || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase())
+    .filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+}
+
+async function initDb(env){
+  await env.DB.batch([env.DB.prepare(SCHEMA_USERS), env.DB.prepare(SCHEMA_USAGE)]);
+
+  const seedUsers = parseEmails(env.SEED_USERS);
+  if(!seedUsers.length) return;
+  const row = await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first();
+  if(row && row.c === 0){
+    const admins = new Set(parseEmails(env.SEED_ADMINS));
+    await env.DB.batch(seedUsers.map(e =>
+      env.DB.prepare('INSERT OR IGNORE INTO users (email, active, is_admin) VALUES (?, 1, ?)').bind(e, admins.has(e) ? 1 : 0)
+    ));
+  }
+}
+
+let initPromise = null;
+function ensureInit(env){
+  if(!initPromise){
+    initPromise = initDb(env).catch(e => { initPromise = null; throw e; });
+  }
+  return initPromise;
+}
 
 /* ---------- helpers ---------- */
 
@@ -189,6 +227,12 @@ export default {
     };
     const handler = routes[request.method + ' ' + url.pathname];
     if(!handler) return json({ error: 'not_found' }, 404, request, env);
+
+    try{
+      await ensureInit(env);
+    }catch(e){
+      return json({ error: 'db_init_failed' }, 500, request, env);
+    }
 
     const email = await authenticate(request, env);
     if(!email) return json({ error: 'invalid_token' }, 401, request, env);
