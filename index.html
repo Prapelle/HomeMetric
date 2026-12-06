@@ -545,6 +545,32 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; scroll-behavior:auto !important;}
   }
+
+  /* ---- มือถือ: จัดระเบียบเพิ่มเติม ---- */
+  .hint{min-height:0;}
+  .hint:empty{display:none;}
+  .sort-bar{flex-direction:column; align-items:stretch; gap:6px;}
+  .sort-bar select{width:100%; max-width:100%; min-width:0; text-overflow:ellipsis;}
+  @media (min-width:700px){ .sort-bar{flex-direction:row; align-items:center;} .sort-bar select{width:auto; max-width:100%;} }
+  .lt-row{gap:14px;}
+  .lt-row > span:first-child{min-width:0; overflow-wrap:anywhere;}
+  .lt-row > span:last-child{white-space:nowrap; flex:none;}
+  .lt-row.hero > span:last-child{white-space:nowrap;}
+  body.typing #hm-peek{display:none !important;}
+  @media (max-width:560px){
+    .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+    .stat{padding:10px 10px;}
+    .stat .s-label{font-size:11.5px; line-height:1.3;}
+    .stat .s-value{font-size:17px;}
+    .bar-row{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) auto; gap:8px;}
+    .add-user input[type=email]{flex:1 1 100%;}
+    .add-user .primary{flex:1;}
+    .list-row .lr-actions{width:100%;}
+    .list-row .lr-actions button{flex:1;}
+    .card-actions button{min-height:36px;}
+    #hm-peek{padding:10px 14px; left:10px; right:10px; bottom:10px;}
+    #hm-peek b{font-size:17px;}
+  }
 </style>
 </head>
 <body>
@@ -2110,7 +2136,7 @@ window.AdminApp = (function(){
         '<div class="lr-sub">ใช้ ' + fmtN(u.total_count) + ' ครั้ง · ล่าสุด ' + CT.esc(ago(u.last_used_at)) + '</div></div>' +
         '<div class="lr-actions">' + (self ? '<span class="lr-sub">(บัญชีคุณ)</span>' :
           '<button class="ghost" type="button" data-a="toggle">' + (u.active === 1 ? 'ระงับ' : 'เปิดสิทธิ์') + '</button>' +
-          '<button class="ghost" type="button" data-a="admin">' + (u.is_admin === 1 ? 'ถอดแอดมิน' : 'ตั้งเป็นแอดมิน') + '</button>' +
+          '<button class="ghost" type="button" data-a="admin">' + (u.is_admin === 1 ? 'ถอดแอดมิน' : 'ตั้งแอดมิน') + '</button>' +
           '<button class="ghost" type="button" data-a="del">ลบ</button>') + '</div></div>';
     }).join('') || '<p class="lt-note">ไม่มีผู้ใช้</p>';
   }
@@ -2249,6 +2275,9 @@ window.AdminApp = (function(){
   function refreshHints(){ hints.forEach(([el, h]) => { h.textContent = fmtMoney(el.value); }); }
   document.addEventListener('input', ()=> setTimeout(refreshHints, 0));
   document.addEventListener('change', ()=> setTimeout(refreshHints, 0));
+  // ขณะพิมพ์ (คีย์บอร์ดเปิด) ซ่อนแถบสรุป ไม่ให้บังช่องกรอก
+  document.addEventListener('focusin', e=>{ if(e.target.matches('input,select,textarea')) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', ()=> setTimeout(()=>{ if(!document.activeElement || !document.activeElement.matches('input,select,textarea')) document.body.classList.remove('typing'); }, 80));
   window.HomeMetricUI = { refreshHints, updatePeek };
 })();
 </script>
