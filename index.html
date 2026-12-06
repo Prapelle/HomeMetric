@@ -384,6 +384,46 @@
     line-height:1.6;
     margin-top:10px;
   }
+
+  .action-bar{display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 6px;}
+  .action-bar button{
+    background:none; border:1px solid var(--ink-soft); color:var(--ink);
+    font-family:inherit; font-size:12.5px; padding:8px 14px; cursor:pointer;
+  }
+  .action-bar button:hover{border-color:var(--stamp); color:var(--stamp);}
+  .action-bar button.save{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .action-bar button.save:hover{background:var(--stamp-dark); color:var(--paper);}
+  .action-bar button:disabled{opacity:.5; cursor:default;}
+
+  .list-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:var(--paper); border:1px solid var(--line); padding:10px 14px; margin-bottom:8px;
+  }
+  .list-row .lr-main{min-width:0; flex:1 1 200px;}
+  .list-row .lr-title{font-weight:600; font-size:14px; word-break:break-word;}
+  .list-row .lr-sub{font-size:11.5px; color:var(--ink-soft); margin-top:2px;}
+  .list-row .lr-actions{display:flex; gap:6px; flex-wrap:wrap;}
+  .badge{display:inline-block; font-size:10.5px; padding:1px 7px; border:1px solid var(--brass); color:var(--brass); margin-left:6px;}
+  .badge.off{border-color:var(--bad); color:var(--bad);}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px;}
+  .stat{background:var(--paper); border:1px solid var(--line); padding:12px 14px;}
+  .stat .s-label{font-size:11px; color:var(--ink-soft);}
+  .stat .s-value{font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:600; margin-top:2px;}
+  .bar-row{display:grid; grid-template-columns:minmax(110px,1.2fr) 3fr auto; gap:10px; align-items:center; font-size:12.5px; margin-bottom:6px;}
+  .bar-row .bar{height:10px; background:var(--paper-3);}
+  .bar-row .bar i{display:block; height:100%; background:var(--land);}
+  .bar-row .bv{font-family:'JetBrains Mono',monospace; font-size:12px;}
+  .add-user{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;}
+  .add-user input[type=email]{flex:1 1 220px; min-width:0;}
+  .add-user label{display:flex; align-items:center; gap:5px; font-size:12.5px; margin:0; white-space:nowrap;}
+  .add-user input[type=checkbox]{width:auto; margin:0;}
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper); padding:10px 18px; font-size:13px;
+    z-index:50; max-width:90vw; opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  .toast.show{opacity:1;}
 </style>
 </head>
 <body>
@@ -430,7 +470,104 @@
           <span class="menu-card-title">คำนวณ %commission</span>
           <span class="menu-card-desc">แบ่งค่าคอมมิชชั่นตามสัญญามือ 1 หรือมือ 2 แยกตามบทบาท บ้านพร้อม แนะนำทรัพย์ ดูแลทรัพย์ ปิดลูกค้า และ Promotion</span>
         </button>
+        <button class="menu-card" type="button" data-view="loan">
+          <span class="menu-card-title">คำนวณสินเชื่อ/ค่างวด</span>
+          <span class="menu-card-desc">ค่างวดผ่อนรายเดือน ดอกเบี้ยรวม และตรวจ DSR เทียบรายได้ของผู้กู้</span>
+        </button>
+        <button class="menu-card" type="button" data-view="history">
+          <span class="menu-card-title">ประวัติการคำนวณ</span>
+          <span class="menu-card-desc">เคสที่บันทึกไว้ เปิดดูซ้ำ ส่งออก หรือลบได้</span>
+        </button>
+        <button class="menu-card" type="button" data-view="admin" id="menu-admin-card" style="display:none;">
+          <span class="menu-card-title">แอดมิน</span>
+          <span class="menu-card-desc">จัดการผู้ใช้งานและดูสถิติการใช้งาน</span>
+        </button>
       </div>
+    </section>
+  </div>
+
+  <div id="view-loan" class="view" style="display:none;">
+    <button class="back-btn" type="button" data-back>← กลับเมนูหลัก</button>
+    <div class="deed-header">
+      <span class="corner-bl"></span><span class="corner-br"></span>
+      <h1 class="deed-title">คำนวณสินเชื่อ/ค่างวด</h1>
+      <p class="deed-sub">ค่างวดผ่อนรายเดือนแบบคงที่ พร้อมตรวจ DSR เมื่อกรอกรายได้</p>
+    </div>
+    <section>
+      <h2 class="sec-title">ข้อมูลสินเชื่อ</h2>
+      <div class="form-grid">
+        <div>
+          <label>ราคาทรัพย์ (บาท)</label>
+          <input type="number" id="ln-price" min="0" step="1000" placeholder="0">
+        </div>
+        <div>
+          <label>เงินดาวน์ (บาท)</label>
+          <input type="number" id="ln-down" min="0" step="1000" placeholder="0">
+        </div>
+        <div>
+          <label>วงเงินกู้ (บาท) <span class="req">*</span></label>
+          <input type="number" id="ln-amount" min="0" step="1000" placeholder="0">
+        </div>
+        <div>
+          <label>ดอกเบี้ย (% ต่อปี) <span class="req">*</span></label>
+          <input type="number" id="ln-rate" min="0" step="0.01" placeholder="0">
+        </div>
+        <div>
+          <label>ระยะเวลาผ่อน (ปี) <span class="req">*</span></label>
+          <input type="number" id="ln-years" min="0" step="1" placeholder="0">
+        </div>
+        <div>
+          <label>รายได้ผู้กู้ต่อเดือน (บาท)</label>
+          <input type="number" id="ln-income" min="0" step="1000" placeholder="0">
+        </div>
+        <div>
+          <label>ภาระหนี้อื่นต่อเดือน (บาท)</label>
+          <input type="number" id="ln-debt" min="0" step="500" placeholder="0">
+        </div>
+      </div>
+      <p class="lt-note">ถ้ากรอกราคาทรัพย์และเงินดาวน์ ระบบจะคำนวณวงเงินกู้ให้ในช่องวงเงินกู้ (แก้ไขทับได้)</p>
+    </section>
+    <section>
+      <h2 class="sec-title">สรุปผลสินเชื่อ</h2>
+      <div class="lt-result" id="ln-result"></div>
+      <p class="lt-note">* คำนวณแบบผ่อนคงที่ (ค่างวดเท่ากันทุกเดือน) ด้วยอัตราดอกเบี้ยคงที่ตลอดสัญญา เป็นการประมาณการเบื้องต้น ผลจริงขึ้นกับเงื่อนไขของแต่ละธนาคาร DSR = (ค่างวด + ภาระหนี้อื่น) ÷ รายได้ต่อเดือน ธนาคารส่วนใหญ่พิจารณาไม่เกินประมาณ 40–50%</p>
+    </section>
+  </div>
+
+  <div id="view-history" class="view" style="display:none;">
+    <button class="back-btn" type="button" data-back>← กลับเมนูหลัก</button>
+    <div class="deed-header">
+      <span class="corner-bl"></span><span class="corner-br"></span>
+      <h1 class="deed-title">ประวัติการคำนวณ</h1>
+      <p class="deed-sub">เคสที่คุณบันทึกไว้ (เห็นเฉพาะบัญชีของคุณ เก็บได้สูงสุด 300 เคส)</p>
+    </div>
+    <section>
+      <h2 class="sec-title">เคสที่บันทึกไว้</h2>
+      <div id="hist-list"></div>
+      <p class="lt-note" id="hist-empty" style="display:none;">ยังไม่มีเคสที่บันทึก กดปุ่ม "บันทึกเคส" ในหน้าเครื่องมือแต่ละอันเพื่อเก็บไว้ที่นี่</p>
+    </section>
+  </div>
+
+  <div id="view-admin" class="view" style="display:none;">
+    <button class="back-btn" type="button" data-back>← กลับเมนูหลัก</button>
+    <div class="deed-header">
+      <span class="corner-bl"></span><span class="corner-br"></span>
+      <h1 class="deed-title">แอดมิน</h1>
+      <p class="deed-sub">จัดการผู้ใช้งานและดูสถิติการใช้งาน</p>
+    </div>
+    <section>
+      <h2 class="sec-title">สถิติการใช้งาน</h2>
+      <div class="stat-grid" id="adm-stats"></div>
+      <div id="adm-features"></div>
+    </section>
+    <section>
+      <h2 class="sec-title">ผู้ใช้งาน</h2>
+      <div class="add-user">
+        <input type="email" id="adm-new-email" placeholder="อีเมลที่ต้องการเพิ่ม (Gmail)">
+        <label><input type="checkbox" id="adm-new-admin"> แอดมิน</label>
+        <button class="primary" type="button" id="adm-add-btn">เพิ่มผู้ใช้</button>
+      </div>
+      <div id="adm-users"></div>
     </section>
   </div>
 
@@ -908,7 +1045,13 @@ window.PropertyApp = (function(){
     renderCards();
   }
 
-  return { init, reset };
+  function getItems(){ return JSON.parse(JSON.stringify(items)); }
+  function setItems(arr){
+    items = Array.isArray(arr) ? arr.map(x=>Object.assign({}, x)) : [];
+    renderCards();
+  }
+
+  return { init, reset, getItems, setItems };
 })();
 </script>
 
@@ -1280,6 +1423,610 @@ window.CommissionApp = (function(){
 
 <script>
 /* =========================================================================
+   LOAN MODULE — คำนวณสินเชื่อ/ค่างวด + DSR
+   ========================================================================= */
+window.LoanApp = (function(){
+  const IDS = ['ln-price','ln-down','ln-amount','ln-rate','ln-years','ln-income','ln-debt'];
+  let hasLogged = false;
+  let lastSummary = null;
+
+  const fmt = n => Math.round(n).toLocaleString('th-TH');
+  const num = id => parseFloat(document.getElementById(id).value) || 0;
+
+  // ค่างวดแบบผ่อนคงที่ (annuity)
+  function payment(principal, annualRate, years){
+    const n = Math.round(years * 12);
+    if(principal <= 0 || n <= 0) return {monthly:0, n:0, total:0, interest:0};
+    const i = annualRate / 100 / 12;
+    const monthly = i === 0 ? principal / n : principal * i / (1 - Math.pow(1 + i, -n));
+    const total = monthly * n;
+    return {monthly, n, total, interest: total - principal};
+  }
+
+  function row(label, value, cls){
+    return '<div class="lt-row'+(cls?' '+cls:'')+'"><span>'+label+'</span><span class="lt-val">'+value+'</span></div>';
+  }
+
+  function render(e){
+    // เติมวงเงินกู้อัตโนมัติเมื่อแก้ราคา/ดาวน์
+    if(e && e.target && (e.target.id === 'ln-price' || e.target.id === 'ln-down')){
+      const price = num('ln-price'), down = num('ln-down');
+      if(price > 0) document.getElementById('ln-amount').value = Math.max(price - down, 0) || '';
+    }
+    const amount = num('ln-amount'), rate = num('ln-rate'), years = num('ln-years');
+    const income = num('ln-income'), debt = num('ln-debt'), price = num('ln-price'), down = num('ln-down');
+    const out = document.getElementById('ln-result');
+    const p = payment(amount, rate, years);
+    if(p.n === 0){ out.innerHTML = ''; lastSummary = null; return; }
+
+    let h = '';
+    const rows = [];
+    function add(l, v, c){ h += row(l, v, c); rows.push([l, v]); }
+    if(price > 0){
+      add('ราคาทรัพย์', fmt(price) + ' บาท');
+      if(down > 0) add('เงินดาวน์ ('+(down/price*100).toFixed(1)+'%)', fmt(down) + ' บาท');
+    }
+    add('วงเงินกู้', fmt(amount) + ' บาท');
+    add('ระยะเวลาผ่อน', p.n + ' งวด ('+(p.n/12).toFixed(p.n%12?1:0)+' ปี)');
+    add('ค่างวดต่อเดือน', fmt(p.monthly) + ' บาท', 'total');
+    add('ดอกเบี้ยรวมตลอดสัญญา', fmt(p.interest) + ' บาท');
+    add('ยอดชำระรวมทั้งหมด', fmt(p.total) + ' บาท', 'sub');
+
+    if(income > 0){
+      const dsr = (p.monthly + debt) / income * 100;
+      const status = dsr <= 40 ? 'ผ่านเกณฑ์ปกติ' : dsr <= 50 ? 'เสี่ยงปานกลาง' : 'สูงเกินเกณฑ์ทั่วไป';
+      add('รายได้ต่อเดือน', fmt(income) + ' บาท');
+      if(debt > 0) add('ภาระหนี้อื่นต่อเดือน', fmt(debt) + ' บาท');
+      add('DSR', dsr.toFixed(1) + '% — ' + status, 'total');
+      // รายได้ขั้นต่ำที่ต้องมีเพื่อให้ DSR ไม่เกิน 40%
+      const minIncome = (p.monthly + debt) / 0.4;
+      add('รายได้ขั้นต่ำที่ DSR ไม่เกิน 40%', fmt(minIncome) + ' บาท/เดือน', 'sub');
+    }
+    out.innerHTML = h;
+    lastSummary = {sections:[{heading:'สรุปผลสินเชื่อ', rows}]};
+
+    if(!hasLogged && window.currentUserEmail && window.AuthorizationModule){
+      window.AuthorizationModule.logUsage(window.currentUserEmail, 'คำนวณสินเชื่อ');
+      hasLogged = true;
+    }
+  }
+
+  function init(){
+    IDS.forEach(id=>{
+      const el = document.getElementById(id);
+      el.addEventListener('input', render);
+    });
+    render();
+  }
+
+  function reset(){
+    IDS.forEach(id=>{ document.getElementById(id).value = ''; });
+    document.getElementById('ln-result').innerHTML = '';
+    hasLogged = false;
+    lastSummary = null;
+  }
+
+  function getState(){ const s = {}; IDS.forEach(id=>{ s[id] = document.getElementById(id).value; }); return s; }
+  function setState(s){
+    IDS.forEach(id=>{ document.getElementById(id).value = (s && s[id] != null) ? s[id] : ''; });
+    render();
+  }
+  function getSummary(){ return lastSummary; }
+
+  return { init, reset, payment, getState, setState, getSummary };
+})();
+</script>
+
+<script>
+/* =========================================================================
+   EXPORT MODULE — ส่งออกผลลัพธ์เป็นรูปภาพ (PNG) / PDF / แชร์
+   วาดผลลงแคนวาสเอง (ไม่พึ่งไลบรารีภายนอก) แล้วแปลงเป็น PNG หรือ PDF
+   summary = { title, subtitle, sections:[{heading, rows:[[label, value, cls?]]}] }
+   ========================================================================= */
+window.ExportModule = (function(){
+  const W = 900, PAD = 44;
+
+  function cssVar(name, fallback){
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  function wrapText(ctx, text, maxW){
+    text = String(text == null ? '' : text);
+    let parts;
+    try{
+      parts = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? Array.from(new Intl.Segmenter('th', {granularity:'word'}).segment(text)).map(s=>s.segment)
+        : text.split('');
+    }catch(e){ parts = text.split(''); }
+    const lines = []; let cur = '';
+    parts.forEach(p=>{
+      if(cur && ctx.measureText(cur + p).width > maxW){
+        // คำเดียวยาวเกินบรรทัด ให้ตัดทีละตัวอักษร
+        lines.push(cur.trim()); cur = p.trimStart();
+      } else cur += p;
+      while(ctx.measureText(cur).width > maxW && cur.length > 1){
+        let k = cur.length - 1;
+        while(k > 1 && ctx.measureText(cur.slice(0, k)).width > maxW) k--;
+        lines.push(cur.slice(0, k)); cur = cur.slice(k);
+      }
+    });
+    if(cur.trim() || !lines.length) lines.push(cur.trim());
+    return lines;
+  }
+
+  // วาด (draw=true) หรือแค่วัดความสูง (draw=false) แล้วคืนความสูงรวม
+  function paint(ctx, summary, draw){
+    const C = {
+      paper: cssVar('--paper', '#eee6d3'), paper2: cssVar('--paper-2', '#e3d9bf'),
+      ink: cssVar('--ink', '#26313f'), soft: cssVar('--ink-soft', '#4d5a68'),
+      stamp: cssVar('--stamp', '#a63d40'), brass: cssVar('--brass', '#a9824a'), line: cssVar('--line', '#c3b791'),
+    };
+    const SANS = "'Noto Sans Thai', sans-serif", SERIF = "'Noto Serif Thai', serif", MONO = "'JetBrains Mono','Noto Sans Thai', monospace";
+    const innerW = W - PAD * 2;
+    let y = PAD;
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.font = '700 13px ' + SERIF; ctx.fillStyle = C.stamp;
+    if(draw) ctx.fillText('HomeMetric', PAD, y + 10);
+    y += 30;
+
+    ctx.font = '700 26px ' + SERIF; ctx.fillStyle = C.ink;
+    wrapText(ctx, summary.title || '', innerW).forEach(l=>{ if(draw) ctx.fillText(l, PAD, y + 22); y += 36; });
+    const sub = [summary.subtitle, 'วันที่ ' + new Date().toLocaleDateString('th-TH', {year:'numeric', month:'long', day:'numeric'})].filter(Boolean).join(' · ');
+    ctx.font = '400 13px ' + SANS; ctx.fillStyle = C.soft;
+    wrapText(ctx, sub, innerW).forEach(l=>{ if(draw) ctx.fillText(l, PAD, y + 14); y += 20; });
+    y += 8;
+    if(draw){ ctx.fillStyle = C.brass; ctx.fillRect(PAD, y, innerW, 2); }
+    y += 18;
+
+    (summary.sections || []).forEach(sec=>{
+      if(sec.heading){
+        ctx.font = '700 16px ' + SERIF; ctx.fillStyle = C.ink;
+        wrapText(ctx, sec.heading, innerW).forEach(l=>{ if(draw) ctx.fillText(l, PAD, y + 16); y += 26; });
+        if(sec.sub){
+          ctx.font = '400 12px ' + SANS; ctx.fillStyle = C.soft;
+          if(draw) ctx.fillText(sec.sub, PAD, y + 8);
+          y += 20;
+        }
+        y += 2;
+      }
+      (sec.rows || []).forEach(r=>{
+        const cls = r[2] || '';
+        const isTotal = cls.indexOf('total') >= 0, isSub = cls.indexOf('sub') >= 0;
+        const indent = isSub ? 18 : 0;
+        const fs = isTotal ? 15 : (isSub ? 12.5 : 14);
+        ctx.font = (isTotal ? '700 ' : '400 ') + fs + 'px ' + SANS;
+        const val = String(r[1] == null ? '' : r[1]);
+        ctx.font = (isTotal ? '700 ' : '500 ') + fs + 'px ' + MONO;
+        const valW = Math.min(ctx.measureText(val).width, innerW * 0.55);
+        ctx.font = (isTotal ? '700 ' : '400 ') + fs + 'px ' + SANS;
+        const labelLines = wrapText(ctx, r[0], innerW - valW - indent - 16);
+        const h = Math.max(labelLines.length, 1) * (fs + 8) + 12;
+        if(draw){
+          if(isTotal){ ctx.fillStyle = C.paper2; ctx.fillRect(PAD, y, innerW, h); }
+          ctx.fillStyle = isSub ? C.soft : C.ink;
+          ctx.font = (isTotal ? '700 ' : '400 ') + fs + 'px ' + SANS;
+          labelLines.forEach((l, i)=> ctx.fillText(l, PAD + indent + (isTotal ? 10 : 0), y + 6 + (i + 1) * (fs + 8) - 6));
+          ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+          ctx.font = (isTotal ? '700 ' : '500 ') + fs + 'px ' + MONO;
+          ctx.fillText(val, PAD + innerW - (isTotal ? 10 : 0), y + 6 + (fs + 8) - 6);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = C.line; ctx.fillRect(PAD, y + h - 1, innerW, 1);
+        }
+        y += h;
+      });
+      y += 16;
+    });
+
+    y += 4;
+    ctx.font = '400 11px ' + SANS; ctx.fillStyle = C.soft;
+    wrapText(ctx, 'ผลการคำนวณเป็นการประมาณการเบื้องต้นเพื่อประกอบการพิจารณาเท่านั้น ไม่ใช่การประเมินหรือข้อเสนออย่างเป็นทางการ — สร้างโดย HomeMetric', innerW)
+      .forEach(l=>{ if(draw) ctx.fillText(l, PAD, y + 11); y += 17; });
+    y += PAD - 10;
+    return Math.ceil(y);
+  }
+
+  async function toCanvas(summary){
+    try{
+      await Promise.all([
+        document.fonts.load('400 14px "Noto Sans Thai"'), document.fonts.load('700 14px "Noto Sans Thai"'),
+        document.fonts.load('700 14px "Noto Serif Thai"'), document.fonts.load('500 14px "JetBrains Mono"'),
+      ]);
+    }catch(e){ /* ใช้ฟอนต์สำรอง */ }
+    const probe = document.createElement('canvas').getContext('2d');
+    const H = paint(probe, summary, false);
+    const scale = H > 4500 ? 1.5 : 2;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+    const ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = cssVar('--paper', '#eee6d3'); ctx.fillRect(0, 0, W, H);
+    paint(ctx, summary, true);
+    return c;
+  }
+
+  function canvasToBlob(c, type, q){
+    return new Promise((res, rej)=> c.toBlob(b=> b ? res(b) : rej(new Error('toBlob failed')), type, q));
+  }
+
+  // สร้าง PDF A4 (หลายหน้าถ้ายาว) จากรูป JPEG ของแคนวาส
+  async function buildPdf(c){
+    const PW = 595.28, PH = 841.89, M = 28, CW = PW - 2 * M;
+    const slicePx = Math.floor((PH - 2 * M) / CW * c.width);
+    const pages = [];
+    for(let y = 0; y < c.height; y += slicePx){
+      const h = Math.min(slicePx, c.height - y);
+      const s = document.createElement('canvas'); s.width = c.width; s.height = h;
+      s.getContext('2d').drawImage(c, 0, y, c.width, h, 0, 0, c.width, h);
+      const blob = await canvasToBlob(s, 'image/jpeg', 0.92);
+      pages.push({bytes: new Uint8Array(await blob.arrayBuffer()), w: s.width, h});
+    }
+    const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+    const push = b => { if(typeof b === 'string') b = enc.encode(b); chunks.push(b); len += b.length; };
+    const start = n => { offs[n] = len; push(n + ' 0 obj\n'); };
+    const nObj = 2 + pages.length * 3;
+    push('%PDF-1.4\n');
+    start(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    start(2); push('<< /Type /Pages /Kids [' + pages.map((_, i)=> (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>\nendobj\n');
+    pages.forEach((p, i)=>{
+      const pg = 3 + i * 3, ct = pg + 1, im = pg + 2;
+      const h = CW * p.h / p.w;
+      const content = 'q ' + CW.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + M + ' ' + (PH - M - h).toFixed(2) + ' cm /Im0 Do Q';
+      start(pg); push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>\nendobj\n');
+      start(ct); push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream\nendobj\n');
+      start(im); push('<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.bytes.length + ' >>\nstream\n');
+      push(p.bytes); push('\nendstream\nendobj\n');
+    });
+    const xr = len; let x = 'xref\n0 ' + (nObj + 1) + '\n0000000000 65535 f \n';
+    for(let n = 1; n <= nObj; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + (nObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    return new Blob(chunks, {type: 'application/pdf'});
+  }
+
+  function fileBase(summary){
+    // ใช้ชื่อไฟล์ภาษาอังกฤษล้วน เพื่อให้ทุกเบราว์เซอร์/ระบบบันทึกได้ไม่เพี้ยน
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const slug = String(summary.slug || 'result').replace(/[^a-z0-9_-]+/gi, '');
+    return 'HomeMetric-' + slug + '-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function download(blob, filename){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+  }
+
+  async function exportAs(summary, kind){
+    const c = await toCanvas(summary);
+    const base = fileBase(summary);
+    if(kind === 'pdf'){
+      download(await buildPdf(c), base + '.pdf');
+    } else if(kind === 'share'){
+      const blob = await canvasToBlob(c, 'image/png');
+      const file = new File([blob], base + '.png', {type: 'image/png'});
+      if(navigator.canShare && navigator.canShare({files: [file]})){
+        try{ await navigator.share({files: [file], title: summary.title || 'HomeMetric'}); return; }
+        catch(e){ if(e && e.name === 'AbortError') return; }
+      }
+      download(blob, base + '.png');
+    } else {
+      download(await canvasToBlob(c, 'image/png'), base + '.png');
+    }
+  }
+
+  return { exportAs, toCanvas, buildPdf, paint };
+})();
+
+/* =========================================================================
+   CASES MODULE — ปุ่มบันทึกเคส/ส่งออกในแต่ละเครื่องมือ + เก็บ/คืนค่าข้อมูลที่กรอก
+   ========================================================================= */
+window.CaseTools = (function(){
+  const TOOLS = {
+    appraisal:  {label:'ประเมินราคาทรัพย์'},
+    landtax:    {label:'คำนวณภาษีที่ดิน',  result:'lt-result'},
+    netprice:   {label:'ตั้งราคาขายจากยอดสุทธิ', result:'np-result'},
+    commission: {label:'คำนวณ %commission', result:'cm-result'},
+    loan:       {label:'คำนวณสินเชื่อ/ค่างวด', result:'ln-result'},
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let toastTimer = null;
+  function toast(msg){
+    let el = document.getElementById('hm-toast');
+    if(!el){ el = document.createElement('div'); el.id = 'hm-toast'; el.className = 'toast'; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=> el.classList.remove('show'), 2800);
+  }
+
+  function viewEl(tool){ return document.getElementById('view-' + tool); }
+
+  function scrapeRows(container){
+    return Array.from(container.querySelectorAll('.lt-row')).map(r=>{
+      const s = r.children;
+      const cls = r.classList.contains('total') ? 'total' : (r.classList.contains('sub') ? 'sub' : '');
+      return [(s[0] ? s[0].textContent : '').trim(), (s[1] ? s[1].textContent : '').trim(), cls];
+    });
+  }
+
+  function getSummary(tool){
+    const t = TOOLS[tool];
+    if(tool === 'appraisal'){
+      const sections = Array.from(document.querySelectorAll('#cards .card')).map(card=>{
+        const name = card.querySelector('.card-name'), type = card.querySelector('.card-type');
+        const rows = Array.from(card.querySelectorAll('.metric')).map(m=>{
+          const l = m.querySelector('.m-label'), v = m.querySelector('.m-value');
+          const accent = m.classList.contains('result') ? 'total' : '';
+          return [(l ? l.textContent : '').trim(), (v ? v.textContent : '').trim(), accent];
+        });
+        return {heading: name ? name.textContent.trim() : '', sub: type ? type.textContent.trim() : '', rows};
+      });
+      return {title: t.label, slug: tool, sections};
+    }
+    const rows = scrapeRows(document.getElementById(t.result));
+    return {title: t.label, slug: tool, sections: rows.length ? [{heading: '', rows}] : []};
+  }
+
+  function getState(tool){
+    if(tool === 'appraisal') return {items: window.PropertyApp.getItems()};
+    const s = {}, v = viewEl(tool);
+    v.querySelectorAll('input[id],select[id]').forEach(el=>{ s[el.id] = el.value; });
+    const roles = {};
+    v.querySelectorAll('.cm-role-input').forEach(el=>{ roles[el.dataset.key] = el.value; });
+    if(Object.keys(roles).length) s.__roles = roles;
+    return s;
+  }
+
+  function setState(tool, s){
+    s = s || {};
+    if(tool === 'appraisal'){ window.PropertyApp.setItems(s.items); return; }
+    const v = viewEl(tool);
+    const fire = (el, type) => el.dispatchEvent(new Event(type, {bubbles: true}));
+    const ids = Object.keys(s).filter(k => k !== '__roles');
+    const els = ids.map(id => v.querySelector('#' + CSS.escape(id))).filter(Boolean);
+    // select ก่อน (เช่น ประเภทสัญญา ที่ทำให้ช่องบทบาทถูกสร้างใหม่) แล้วค่อย input
+    els.filter(el => el.tagName === 'SELECT').forEach(el=>{ el.value = s[el.id]; fire(el, 'change'); });
+    els.filter(el => el.tagName !== 'SELECT').forEach(el=>{ el.value = s[el.id]; fire(el, 'input'); });
+    if(s.__roles){
+      v.querySelectorAll('.cm-role-input').forEach(el=>{
+        if(s.__roles[el.dataset.key] != null){ el.value = s.__roles[el.dataset.key]; fire(el, 'input'); }
+      });
+    }
+  }
+
+  function hasResult(sum){ return sum && sum.sections && sum.sections.some(s => s.rows && s.rows.length); }
+
+  async function saveCase(tool){
+    const sum = getSummary(tool);
+    if(!hasResult(sum)){ toast('ยังไม่มีผลคำนวณให้บันทึก กรุณากรอกข้อมูลก่อน'); return; }
+    const d = new Date().toLocaleString('th-TH', {day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit'});
+    const title = window.prompt('ตั้งชื่อเคสนี้ (เช่น ชื่อลูกค้า หรือชื่อทรัพย์)', TOOLS[tool].label + ' ' + d);
+    if(title === null) return;
+    try{
+      await window.AuthorizationModule.callApi('POST', '/api/cases', {
+        tool, title: title.trim() || (TOOLS[tool].label + ' ' + d), state: getState(tool), summary: sum,
+      });
+      toast('บันทึกเคสแล้ว ดูได้ที่เมนู "ประวัติการคำนวณ"');
+    }catch(e){
+      toast(e.code === 'limit_reached' ? 'เก็บเคสครบ 300 เคสแล้ว กรุณาลบเคสเก่าก่อน'
+          : e.code === 'too_large' ? 'ข้อมูลเคสใหญ่เกินไป บันทึกไม่ได้'
+          : 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
+    }
+  }
+
+  async function exportTool(tool, kind){
+    const sum = getSummary(tool);
+    if(!hasResult(sum)){ toast('ยังไม่มีผลคำนวณให้ส่งออก กรุณากรอกข้อมูลก่อน'); return; }
+    try{ await window.ExportModule.exportAs(sum, kind); }
+    catch(e){ console.error(e); toast('ส่งออกไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+  }
+
+  function addBars(){
+    Object.keys(TOOLS).forEach(tool=>{
+      const bar = document.createElement('div');
+      bar.className = 'action-bar';
+      bar.innerHTML =
+        '<button type="button" class="save" data-a="save">บันทึกเคส</button>' +
+        '<button type="button" data-a="png">ส่งออกรูปภาพ</button>' +
+        '<button type="button" data-a="pdf">ส่งออก PDF</button>' +
+        (navigator.share ? '<button type="button" data-a="share">แชร์</button>' : '');
+      bar.addEventListener('click', e=>{
+        const a = e.target && e.target.dataset && e.target.dataset.a;
+        if(a === 'save') saveCase(tool); else if(a) exportTool(tool, a);
+      });
+      viewEl(tool).appendChild(bar);
+    });
+  }
+  addBars();
+
+  return { TOOLS, esc, toast, getSummary, getState, setState };
+})();
+
+/* =========================================================================
+   HISTORY MODULE — ประวัติการคำนวณที่บันทึกไว้
+   ========================================================================= */
+window.HistoryApp = (function(){
+  const CT = window.CaseTools;
+  const listEl = document.getElementById('hist-list');
+  const emptyEl = document.getElementById('hist-empty');
+
+  function parseDate(s){
+    if(!s) return null;
+    const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z');
+    return isNaN(d) ? null : d;
+  }
+  function fmtDate(s){
+    const d = parseDate(s);
+    return d ? d.toLocaleString('th-TH', {day:'numeric', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+  }
+
+  async function load(){
+    listEl.innerHTML = '<p class="lt-note">กำลังโหลด...</p>';
+    emptyEl.style.display = 'none';
+    try{
+      const data = await window.AuthorizationModule.callApi('GET', '/api/cases');
+      const cases = data.cases || [];
+      emptyEl.style.display = cases.length ? 'none' : 'block';
+      listEl.innerHTML = cases.map(c=>{
+        const t = CT.TOOLS[c.tool];
+        return '<div class="list-row" data-id="' + Number(c.id) + '">' +
+          '<div class="lr-main"><div class="lr-title">' + CT.esc(c.title || '(ไม่มีชื่อ)') + '</div>' +
+          '<div class="lr-sub">' + CT.esc(t ? t.label : c.tool) + ' · ' + CT.esc(fmtDate(c.created_at)) + '</div></div>' +
+          '<div class="lr-actions">' +
+          '<button class="ghost" type="button" data-a="open">เปิด</button>' +
+          '<button class="ghost" type="button" data-a="png">รูป</button>' +
+          '<button class="ghost" type="button" data-a="pdf">PDF</button>' +
+          '<button class="ghost" type="button" data-a="del">ลบ</button></div></div>';
+      }).join('');
+    }catch(e){
+      listEl.innerHTML = '<p class="lt-note">โหลดประวัติไม่สำเร็จ กรุณาลองใหม่</p>';
+    }
+  }
+
+  async function onClick(e){
+    const btn = e.target.closest('button[data-a]');
+    if(!btn) return;
+    const row = btn.closest('.list-row');
+    const id = row.dataset.id, a = btn.dataset.a;
+    const api = window.AuthorizationModule.callApi;
+    btn.disabled = true;
+    try{
+      if(a === 'del'){
+        if(!window.confirm('ลบเคสนี้ถาวร?')) return;
+        await api('DELETE', '/api/cases/' + id);
+        row.remove();
+        if(!listEl.querySelector('.list-row')) emptyEl.style.display = 'block';
+        CT.toast('ลบเคสแล้ว');
+        return;
+      }
+      const c = await api('GET', '/api/cases/' + id);
+      if(a === 'open'){
+        if(!CT.TOOLS[c.tool]){ CT.toast('ไม่รู้จักเครื่องมือของเคสนี้'); return; }
+        window.HomeMetricNav.showView(c.tool);
+        CT.setState(c.tool, c.state);
+      } else {
+        const sum = Object.assign({}, c.summary, {title: (CT.TOOLS[c.tool] || {}).label || 'HomeMetric', subtitle: c.title, slug: c.tool});
+        await window.ExportModule.exportAs(sum, a);
+      }
+    }catch(err){
+      console.error(err);
+      CT.toast('ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง');
+    }finally{ btn.disabled = false; }
+  }
+  listEl.addEventListener('click', onClick);
+
+  return { load, reset(){ listEl.innerHTML = ''; } };
+})();
+
+/* =========================================================================
+   ADMIN MODULE — จัดการผู้ใช้และดูสถิติ (เฉพาะแอดมิน; ฝั่ง Worker ตรวจสิทธิ์ซ้ำทุกคำขอ)
+   ========================================================================= */
+window.AdminApp = (function(){
+  const CT = window.CaseTools;
+  const api = (m, p, b) => window.AuthorizationModule.callApi(m, p, b);
+  const statsEl = document.getElementById('adm-stats');
+  const featEl = document.getElementById('adm-features');
+  const usersEl = document.getElementById('adm-users');
+  const fmtN = n => Number(n || 0).toLocaleString('th-TH');
+
+  function ago(s){
+    if(!s) return 'ยังไม่เคยใช้';
+    const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : String(s).replace(' ', 'T') + 'Z');
+    if(isNaN(d)) return '';
+    const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+    const t = d.toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'2-digit'});
+    return days <= 0 ? 'วันนี้' : days + ' วันก่อน (' + t + ')';
+  }
+
+  function renderStats(users, rows){
+    const total = rows.reduce((s, r) => s + (r.count || 0), 0);
+    const week = Date.now() - 7 * 86400000;
+    const activeWeek = new Set(rows.filter(r => {
+      const d = new Date(String(r.last_used_at).replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(r.last_used_at) ? '' : 'Z'));
+      return !isNaN(d) && d.getTime() >= week;
+    }).map(r => r.email)).size;
+    const enabled = users.filter(u => u.active === 1).length;
+    statsEl.innerHTML = [
+      ['ผู้ใช้ที่เปิดสิทธิ์', fmtN(enabled) + ' / ' + fmtN(users.length)],
+      ['ใช้งานใน 7 วัน (คน)', fmtN(activeWeek)],
+      ['จำนวนครั้งที่ใช้รวม', fmtN(total)],
+    ].map(x => '<div class="stat"><div class="s-label">' + x[0] + '</div><div class="s-value">' + x[1] + '</div></div>').join('');
+
+    const byFeat = {};
+    rows.forEach(r => { byFeat[r.feature] = (byFeat[r.feature] || 0) + (r.count || 0); });
+    const feats = Object.entries(byFeat).sort((a, b) => b[1] - a[1]);
+    const max = feats.length ? feats[0][1] : 1;
+    featEl.innerHTML = feats.length
+      ? feats.map(([f, n]) => '<div class="bar-row"><span>' + CT.esc(f) + '</span><span class="bar"><i style="width:' + Math.max(2, Math.round(n / max * 100)) + '%"></i></span><span class="bv">' + fmtN(n) + '</span></div>').join('')
+      : '<p class="lt-note">ยังไม่มีข้อมูลการใช้งาน</p>';
+  }
+
+  function renderUsers(users, me){
+    usersEl.innerHTML = users.map(u=>{
+      const self = u.email === me;
+      return '<div class="list-row" data-email="' + CT.esc(u.email) + '">' +
+        '<div class="lr-main"><div class="lr-title">' + CT.esc(u.email) +
+        (u.is_admin === 1 ? '<span class="badge">แอดมิน</span>' : '') +
+        (u.active !== 1 ? '<span class="badge off">ระงับ</span>' : '') + '</div>' +
+        '<div class="lr-sub">ใช้ ' + fmtN(u.total_count) + ' ครั้ง · ล่าสุด ' + CT.esc(ago(u.last_used_at)) + '</div></div>' +
+        '<div class="lr-actions">' + (self ? '<span class="lr-sub">(บัญชีคุณ)</span>' :
+          '<button class="ghost" type="button" data-a="toggle">' + (u.active === 1 ? 'ระงับ' : 'เปิดสิทธิ์') + '</button>' +
+          '<button class="ghost" type="button" data-a="admin">' + (u.is_admin === 1 ? 'ถอดแอดมิน' : 'ตั้งเป็นแอดมิน') + '</button>' +
+          '<button class="ghost" type="button" data-a="del">ลบ</button>') + '</div></div>';
+    }).join('') || '<p class="lt-note">ไม่มีผู้ใช้</p>';
+  }
+
+  let cache = {users: []};
+  async function load(){
+    usersEl.innerHTML = '<p class="lt-note">กำลังโหลด...</p>';
+    try{
+      const [u, g] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/usage')]);
+      cache.users = u.users || [];
+      renderStats(cache.users, g.rows || []);
+      renderUsers(cache.users, window.currentUserEmail);
+    }catch(e){
+      usersEl.innerHTML = '<p class="lt-note">โหลดข้อมูลไม่สำเร็จ (ต้องเป็นแอดมินเท่านั้น)</p>';
+    }
+  }
+
+  async function act(body, okMsg){
+    try{
+      await api('POST', body.__path || '/api/admin/users', Object.assign({}, body, {__path: undefined}));
+      CT.toast(okMsg);
+      await load();
+    }catch(e){
+      CT.toast(e.code === 'cannot_modify_self' ? 'แก้ไขบัญชีตัวเองไม่ได้' : e.code === 'bad_email' ? 'อีเมลไม่ถูกต้อง' : 'ทำรายการไม่สำเร็จ');
+    }
+  }
+
+  usersEl.addEventListener('click', e=>{
+    const btn = e.target.closest('button[data-a]');
+    if(!btn) return;
+    const email = btn.closest('.list-row').dataset.email;
+    const u = cache.users.find(x => x.email === email);
+    if(!u) return;
+    if(btn.dataset.a === 'toggle') act({email, active: u.active === 1 ? 0 : 1}, u.active === 1 ? 'ระงับแล้ว' : 'เปิดสิทธิ์แล้ว');
+    else if(btn.dataset.a === 'admin') act({email, is_admin: u.is_admin === 1 ? 0 : 1}, 'อัปเดตสิทธิ์แอดมินแล้ว');
+    else if(btn.dataset.a === 'del' && window.confirm('ลบ ' + email + ' ออกจากระบบถาวร?')){
+      act({email, __path: '/api/admin/users/delete'}, 'ลบผู้ใช้แล้ว');
+    }
+  });
+
+  document.getElementById('adm-add-btn').addEventListener('click', async ()=>{
+    const emailEl = document.getElementById('adm-new-email'), adminEl = document.getElementById('adm-new-admin');
+    const email = emailEl.value.trim();
+    if(!email){ CT.toast('กรุณากรอกอีเมล'); return; }
+    await act({email, active: 1, is_admin: adminEl.checked ? 1 : 0}, 'เพิ่มผู้ใช้แล้ว');
+    emailEl.value = ''; adminEl.checked = false;
+  });
+
+  return { load, reset(){ usersEl.innerHTML = ''; statsEl.innerHTML = ''; featEl.innerHTML = ''; } };
+})();
+</script>
+
+<script>
+/* =========================================================================
    NAVIGATION MODULE — สลับหน้าระหว่างเมนูหลักและเครื่องมือแต่ละอัน
    ========================================================================= */
 (function(){
@@ -1289,16 +2036,23 @@ window.CommissionApp = (function(){
     landtax: document.getElementById('view-landtax'),
     netprice: document.getElementById('view-netprice'),
     commission: document.getElementById('view-commission'),
+    loan: document.getElementById('view-loan'),
+    history: document.getElementById('view-history'),
+    admin: document.getElementById('view-admin'),
   };
   const RESETTABLE_APPS = {
     appraisal: () => window.PropertyApp,
     landtax: () => window.LandTaxApp,
     netprice: () => window.NetPriceApp,
     commission: () => window.CommissionApp,
+    loan: () => window.LoanApp,
+    history: () => window.HistoryApp,
+    admin: () => window.AdminApp,
   };
   let landTaxInitialized = false;
   let netPriceInitialized = false;
   let commissionInitialized = false;
+  let loanInitialized = false;
   let currentView = 'menu';
 
   function showView(name){
@@ -1323,6 +2077,12 @@ window.CommissionApp = (function(){
       window.CommissionApp.init();
       commissionInitialized = true;
     }
+    if(name==='loan' && !loanInitialized){
+      window.LoanApp.init();
+      loanInitialized = true;
+    }
+    if(name==='history') window.HistoryApp.load();
+    if(name==='admin' && window.currentUserIsAdmin) window.AdminApp.load();
     currentView = name;
     window.scrollTo({top:0, behavior:'smooth'});
   }
@@ -1396,13 +2156,19 @@ const AuthorizationModule = (function(){
       ),
       body: body ? JSON.stringify(body) : undefined,
     });
-    if(!res.ok) throw new Error("API error: " + res.status);
+    if(!res.ok){
+      const err = new Error("API error: " + res.status);
+      err.status = res.status;
+      try{ err.code = (await res.json()).error; }catch(e){ /* ไม่มี body */ }
+      throw err;
+    }
     return res.json();
   }
 
   async function checkAccess(){
     const data = await callApi("POST", "/api/check-access");
     // คาดหวังรูปแบบ: { authorized: true|false, isAdmin: true|false }
+    window.currentUserIsAdmin = !!(data.authorized && data.isAdmin);
     return !!data.authorized;
   }
 
@@ -1412,7 +2178,7 @@ const AuthorizationModule = (function(){
     callApi("POST", "/api/log-usage", { feature }).catch(()=>{ /* เงียบไว้ ไม่กระทบการใช้งานจริง */ });
   }
 
-  return { checkAccess, logUsage };
+  return { checkAccess, logUsage, callApi };
 })();
 window.AuthorizationModule = AuthorizationModule;
 
@@ -1435,6 +2201,7 @@ window.AuthorizationModule = AuthorizationModule;
   }
 
   function showLogin(){
+    window.currentUserIsAdmin = false;
     loginScreen.style.display = 'flex';
     appContent.style.display = 'none';
   }
@@ -1443,6 +2210,7 @@ window.AuthorizationModule = AuthorizationModule;
     appContent.style.display = 'block';
     userEmailEl.textContent = email;
     window.currentUserEmail = email;
+    document.getElementById('menu-admin-card').style.display = window.currentUserIsAdmin ? '' : 'none';
     if(!appInitialized){
       window.PropertyApp.init();
       appInitialized = true;
