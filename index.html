@@ -424,6 +424,126 @@
     z-index:50; max-width:90vw; opacity:0; transition:opacity .2s; pointer-events:none;
   }
   .toast.show{opacity:1;}
+
+  /* =====================================================================
+     UI REFINEMENT — อ่านง่ายขึ้น กดง่ายขึ้น เห็นผลลัพธ์เร็วขึ้น
+     ===================================================================== */
+  body{font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%;}
+  label{font-size:13px; color:var(--ink-soft); margin-bottom:5px; line-height:1.35;}
+  .label-nowrap{white-space:normal; font-size:13px;}
+  input, select{font-size:16px; min-height:44px; padding:9px 11px; border-radius:2px; transition:border-color .15s, background .15s;}
+  input:hover, select:hover{border-color:var(--brass);}
+  input:focus, select:focus{border-color:var(--brass); background:#f6f0e0; outline:2px solid var(--brass); outline-offset:0;}
+  input::placeholder{color:#a79d83;}
+  button{font-family:inherit;}
+  button:focus-visible, a:focus-visible, summary:focus-visible{outline:3px solid var(--brass); outline-offset:2px;}
+  button.primary, button.ghost, .action-bar button, .back-btn, .card-actions button{min-height:40px; transition:background .15s, color .15s, border-color .15s;}
+  button.ghost, .card-actions button{font-size:13px;}
+  .form-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px 14px;}
+  @media (min-width:560px){ .form-grid label{display:flex; align-items:flex-end; min-height:2.7em;} }
+  h2.sec-title{font-size:19px;}
+  .deed-title{letter-spacing:-.01em;}
+  .deed-sub{font-size:14.5px; line-height:1.5; max-width:62ch;}
+  .lt-note{font-size:12.5px; line-height:1.7; max-width:70ch;}
+  .hint{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--land); min-height:16px; margin-top:3px;}
+
+  /* ปุ่มกลับ: ค้างบนหน้าจอ ไม่ต้องเลื่อนกลับขึ้นไป */
+  .back-btn{
+    position:sticky; top:8px; z-index:20;
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--paper); border:1px solid var(--ink); color:var(--ink);
+    font-size:13.5px; font-weight:500; padding:8px 16px;
+    box-shadow:0 2px 0 var(--line);
+  }
+  .back-btn:hover{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  .user-bar{min-height:36px; font-size:13px;}
+  .user-bar #user-email{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
+  .user-bar button{font-size:12.5px; min-height:34px; padding:5px 12px;}
+
+  /* เมนูหลัก: แถวมีไอคอน จัดกลุ่ม */
+  section.menu-section{background:none; border:none; padding:0; margin-bottom:26px;}
+  h2.menu-group{
+    font-family:'Noto Serif Thai',serif; font-size:16px; font-weight:700;
+    margin:0 0 12px; color:var(--ink); display:flex; align-items:center; gap:12px;
+  }
+  h2.menu-group::after{content:""; flex:1; height:1px; background:var(--line);}
+  .menu-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px;}
+  .menu-card{
+    flex-direction:row; align-items:center; gap:16px;
+    border-width:1px; border-color:var(--ink); background:var(--paper);
+    padding:16px 18px; min-height:84px; position:relative;
+    transition:transform .12s, background .15s, border-color .15s, box-shadow .15s;
+  }
+  .menu-card::after{
+    content:"›"; position:absolute; right:16px; top:50%; transform:translateY(-52%);
+    font-size:26px; color:var(--brass); line-height:1;
+  }
+  .menu-card:hover{background:var(--paper-2); border-color:var(--stamp); box-shadow:3px 3px 0 var(--ink);}
+  .menu-card:active{transform:translate(2px,2px); box-shadow:none;}
+  .mc-icon{
+    flex:none; width:48px; height:48px; display:grid; place-items:center;
+    background:var(--ink); color:var(--paper);
+  }
+  .menu-card:hover .mc-icon{background:var(--stamp);}
+  .mc-text{display:flex; flex-direction:column; gap:3px; min-width:0; padding-right:22px;}
+  .menu-card-title{font-size:17px; line-height:1.3;}
+  .menu-card-desc{font-size:13px; line-height:1.45;}
+  @media (max-width:560px){ .menu-grid{grid-template-columns:1fr;} }
+
+  /* หน้าคำนวณ: ซ้าย=กรอก ขวา=ผลลัพธ์ลอยค้าง */
+  .split-body{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:20px; align-items:start;}
+  .split-main, .split-side{min-width:0;}
+  .split-side{position:sticky; top:62px;}
+  .split-side > section{margin-bottom:0;}
+  @media (max-width:899px){
+    .split-body{grid-template-columns:1fr; gap:0;}
+    .split-side{position:static;}
+    .split-side > section{margin-bottom:20px;}
+  }
+
+  /* ผลลัพธ์ */
+  .lt-result{display:grid;}
+  .lt-result:empty{display:block; background:none; border:1px dashed var(--brass); padding:26px 16px; text-align:center;}
+  .lt-result:empty::before{content:"กรอกข้อมูลในช่องที่มีเครื่องหมาย * แล้วผลจะแสดงที่นี่ทันที"; color:var(--ink-soft); font-size:14px;}
+  .lt-row{padding:11px 16px; font-size:14.5px; align-items:baseline;}
+  .lt-row .lt-val{text-align:right; font-weight:500;}
+  .lt-row.total{font-size:15.5px;}
+  .lt-row.sub{font-size:13.5px;}
+  .lt-row.hero{
+    order:-1; background:var(--ink); color:var(--paper);
+    flex-wrap:wrap; padding:18px 18px 20px; align-items:baseline; gap:4px 16px;
+    border-bottom:3px solid var(--brass);
+  }
+  .lt-row.hero > span:first-child{font-size:14px; opacity:.88; font-weight:500;}
+  .lt-row.hero > span:last-child{font-family:'JetBrains Mono',monospace; font-size:clamp(26px,6vw,32px); font-weight:700; letter-spacing:-.01em; margin-left:auto;}
+
+  /* แถบสรุปลอยด้านล่าง (มือถือ) */
+  #hm-peek{
+    position:fixed; left:12px; right:12px; bottom:12px; z-index:40;
+    display:none; align-items:baseline; justify-content:space-between; gap:12px;
+    background:var(--ink); color:var(--paper); border:none; border-bottom:3px solid var(--brass);
+    padding:12px 16px; cursor:pointer; text-align:left; box-shadow:0 6px 18px rgba(38,49,63,.35);
+    font-size:13.5px;
+  }
+  #hm-peek.show{display:flex;}
+  #hm-peek b{font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700;}
+  @media (min-width:900px){ #hm-peek, #hm-peek.show{display:none;} }
+
+  .action-bar{margin-top:14px;}
+  .action-bar button{font-size:13.5px; padding:9px 16px;}
+  .list-row{padding:12px 16px;}
+  .list-row .lr-title{font-size:15px;}
+  .list-row .lr-sub{font-size:12.5px;}
+  .toast{font-size:14px; bottom:84px;}
+
+  /* หน้าล็อกอิน */
+  .login-card{padding:40px 30px;}
+  .login-card h1{font-size:26px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
 </style>
 </head>
 <body>
@@ -452,35 +572,41 @@
       <h1 class="deed-title">HomeMetric</h1>
       <p class="deed-sub">เลือกเครื่องมือที่ต้องการใช้งาน</p>
     </div>
-    <section>
+    <section class="menu-section">
+      <h2 class="menu-group">เครื่องมือคำนวณ</h2>
       <div class="menu-grid">
         <button class="menu-card" type="button" data-view="appraisal">
-          <span class="menu-card-title">ประเมินราคาทรัพย์</span>
-          <span class="menu-card-desc">คำนวณราคาประเมิน เทียบราคาขายกับราคากลาง แยกตามค่าก่อสร้าง ค่าเสื่อม และค่าที่ดิน</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">ประเมินราคาทรัพย์</span><span class="menu-card-desc">เทียบราคาขายกับราคากลาง แยกค่าก่อสร้าง ค่าเสื่อม และค่าที่ดิน</span></span>
         </button>
         <button class="menu-card" type="button" data-view="landtax">
-          <span class="menu-card-title">คำนวณภาษีที่ดิน</span>
-          <span class="menu-card-desc">ค่าธรรมเนียมโอน ภาษีธุรกิจเฉพาะ/อากรแสตมป์ ค่าจดจำนอง และค่านายหน้า เมื่อซื้อขายอสังหาริมทรัพย์</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">คำนวณภาษีที่ดิน</span><span class="menu-card-desc">ค่าโอน ภาษีธุรกิจเฉพาะ/อากรแสตมป์ ค่าจดจำนอง และค่านายหน้า</span></span>
         </button>
         <button class="menu-card" type="button" data-view="netprice">
-          <span class="menu-card-title">ตั้งราคาขายจากยอดสุทธิที่ต้องการ</span>
-          <span class="menu-card-desc">กรอกยอดเงินสุทธิที่ผู้ขายต้องการได้รับ แล้วคำนวณราคาขายที่ต้องตั้งย้อนกลับให้</span>
-        </button>
-        <button class="menu-card" type="button" data-view="commission">
-          <span class="menu-card-title">คำนวณ %commission</span>
-          <span class="menu-card-desc">แบ่งค่าคอมมิชชั่นตามสัญญามือ 1 หรือมือ 2 แยกตามบทบาท บ้านพร้อม แนะนำทรัพย์ ดูแลทรัพย์ ปิดลูกค้า และ Promotion</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">ตั้งราคาขายจากยอดสุทธิ</span><span class="menu-card-desc">กรอกยอดที่ผู้ขายต้องการได้รับ แล้วคำนวณราคาที่ต้องตั้งย้อนกลับ</span></span>
         </button>
         <button class="menu-card" type="button" data-view="loan">
-          <span class="menu-card-title">คำนวณสินเชื่อ/ค่างวด</span>
-          <span class="menu-card-desc">ค่างวดผ่อนรายเดือน ดอกเบี้ยรวม และตรวจ DSR เทียบรายได้ของผู้กู้</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3 20h18"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">คำนวณสินเชื่อ/ค่างวด</span><span class="menu-card-desc">ค่างวดรายเดือน ดอกเบี้ยรวม และตรวจ DSR เทียบรายได้</span></span>
         </button>
+        <button class="menu-card" type="button" data-view="commission">
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M19 5L5 19"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">คำนวณ %commission</span><span class="menu-card-desc">แบ่งค่าคอมมิชชั่นตามสัญญามือ 1 หรือมือ 2 แยกตามบทบาท</span></span>
+        </button>
+      </div>
+    </section>
+    <section class="menu-section">
+      <h2 class="menu-group">ของฉัน</h2>
+      <div class="menu-grid">
         <button class="menu-card" type="button" data-view="history">
-          <span class="menu-card-title">ประวัติการคำนวณ</span>
-          <span class="menu-card-desc">เคสที่บันทึกไว้ เปิดดูซ้ำ ส่งออก หรือลบได้</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">ประวัติการคำนวณ</span><span class="menu-card-desc">เคสที่บันทึกไว้ เปิดดูซ้ำ ส่งออก หรือลบได้</span></span>
         </button>
         <button class="menu-card" type="button" data-view="admin" id="menu-admin-card" style="display:none;">
-          <span class="menu-card-title">แอดมิน</span>
-          <span class="menu-card-desc">จัดการผู้ใช้งานและดูสถิติการใช้งาน</span>
+          <span class="mc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span class="mc-text"><span class="menu-card-title">แอดมิน</span><span class="menu-card-desc">จัดการผู้ใช้งานและดูสถิติการใช้งาน</span></span>
         </button>
       </div>
     </section>
@@ -2027,6 +2153,96 @@ window.AdminApp = (function(){
 
 <script>
 /* =========================================================================
+   UI MODULE — จัดโครงหน้า สองคอลัมน์, เน้นตัวเลขหลัก, ช่วยอ่านตัวเลขเงิน, แถบสรุปบนมือถือ
+   ========================================================================= */
+(function(){
+  const SPLIT = ['landtax','netprice','commission','loan'];
+  const RESULT_ID = {landtax:'lt-result', netprice:'np-result', commission:'cm-result', loan:'ln-result'};
+
+  // 1) แยกฟอร์ม (ซ้าย) กับผลลัพธ์+ปุ่ม (ขวา)
+  const sides = {};
+  SPLIT.forEach(tool=>{
+    const view = document.getElementById('view-' + tool);
+    const sections = Array.from(view.querySelectorAll(':scope > section'));
+    const bar = view.querySelector(':scope > .action-bar');
+    const body = document.createElement('div'); body.className = 'split-body';
+    const main = document.createElement('div'); main.className = 'split-main';
+    const side = document.createElement('div'); side.className = 'split-side';
+    sections.slice(0, -1).forEach(sec => main.appendChild(sec));
+    side.appendChild(sections[sections.length - 1]);
+    if(bar) side.appendChild(bar);
+    body.appendChild(main); body.appendChild(side);
+    view.appendChild(body);
+    sides[tool] = side;
+  });
+
+  // 2) ตัวเลขหลักของผลลัพธ์ = แถว total แรก
+  const peek = document.createElement('button');
+  peek.id = 'hm-peek'; peek.type = 'button'; peek.setAttribute('aria-label', 'ดูสรุปผลคำนวณ');
+  document.body.appendChild(peek);
+  const sideVisible = {};
+
+  function activeTool(){
+    return SPLIT.find(t => document.getElementById('view-' + t).style.display === 'block');
+  }
+  function updatePeek(){
+    const tool = activeTool();
+    const hero = tool && document.querySelector('#' + RESULT_ID[tool] + ' .lt-row.hero');
+    if(!hero || sideVisible[tool]){ peek.classList.remove('show'); return; }
+    const kids = hero.children;
+    peek.innerHTML = '<span></span><b></b>';
+    peek.firstChild.textContent = kids[0].textContent;
+    peek.lastChild.textContent = kids[1] ? kids[1].textContent : '';
+    peek.classList.add('show');
+  }
+  // หน้าที่ตัวเลขหลักไม่ใช่แถว total แรก ให้ระบุข้อความขึ้นต้นของแถวนั้น
+  const HERO_LABEL = {'np-result': 'ราคาขายที่ต้องตั้ง'};
+  function markHero(container){
+    const prev = container.querySelector('.lt-row.hero');
+    if(prev) prev.classList.remove('hero');
+    let pick = null;
+    const want = HERO_LABEL[container.id];
+    if(want) pick = Array.from(container.querySelectorAll('.lt-row')).find(r => r.firstElementChild && r.firstElementChild.textContent.trim().startsWith(want));
+    if(!pick) pick = container.querySelector('.lt-row.total');
+    if(pick) pick.classList.add('hero');
+  }
+  SPLIT.forEach(tool=>{
+    const res = document.getElementById(RESULT_ID[tool]);
+    new MutationObserver(()=>{ markHero(res); updatePeek(); }).observe(res, {childList:true});
+    markHero(res);
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(es=>{
+        sideVisible[tool] = es[0].isIntersecting; updatePeek();
+      }, {threshold:0.15}).observe(document.querySelector('#' + RESULT_ID[tool]).closest('section'));
+    }
+    sideVisible[tool] = false;
+  });
+  peek.addEventListener('click', ()=>{
+    const tool = activeTool();
+    if(tool) sides[tool].scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  // 3) แสดงตัวเลขมีลูกน้ำใต้ช่องกรอกเงิน เพื่อกันนับศูนย์ผิด
+  const MONEY = ['ln-price','ln-down','ln-amount','ln-income','ln-debt','lt-saleprice','lt-mortgage','lt-rate','np-rate','np-mortgage','np-target-net','cm-price','cm-fixed-amount'];
+  const fmtMoney = v => { const n = parseFloat(v); return (isFinite(n) && n >= 10000) ? Number(n).toLocaleString('th-TH', {maximumFractionDigits:2}) : ''; };
+  const hints = [];
+  MONEY.forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    const h = document.createElement('div'); h.className = 'hint'; h.setAttribute('aria-live', 'off');
+    el.insertAdjacentElement('afterend', h);
+    el.setAttribute('inputmode', 'decimal');
+    hints.push([el, h]);
+  });
+  function refreshHints(){ hints.forEach(([el, h]) => { h.textContent = fmtMoney(el.value); }); }
+  document.addEventListener('input', ()=> setTimeout(refreshHints, 0));
+  document.addEventListener('change', ()=> setTimeout(refreshHints, 0));
+  window.HomeMetricUI = { refreshHints, updatePeek };
+})();
+</script>
+
+<script>
+/* =========================================================================
    NAVIGATION MODULE — สลับหน้าระหว่างเมนูหลักและเครื่องมือแต่ละอัน
    ========================================================================= */
 (function(){
@@ -2084,6 +2300,7 @@ window.AdminApp = (function(){
     if(name==='history') window.HistoryApp.load();
     if(name==='admin' && window.currentUserIsAdmin) window.AdminApp.load();
     currentView = name;
+    if(window.HomeMetricUI){ window.HomeMetricUI.refreshHints(); window.HomeMetricUI.updatePeek(); }
     window.scrollTo({top:0, behavior:'smooth'});
   }
 
